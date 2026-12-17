@@ -1,6 +1,6 @@
-# Sistem Informasi Manajemen Bengkel Body Repair — Bengkel Toyota 86
+# Sistem Informasi Manajemen Bengkel Body Repair - Bengkel Toyota 86
 
-Aplikasi web lokal berbasis **Node.js**, **Express**, **MongoDB**, **HTML**, **Bootstrap 5**, **CSS**, dan **JavaScript** untuk proyek UAS Basis Data (Muh. Taqiy Ananta Fauzan — NIM 25051204166, S1 Teknik Informatika, Universitas Negeri Surabaya).
+Aplikasi web lokal berbasis **Node.js**, **Express**, **MongoDB**, **HTML**, **Bootstrap 5**, **CSS**, dan **JavaScript** untuk proyek UAS Basis Data (Muh. Taqiy Ananta Fauzan, NIM 25051204166, S1 Teknik Informatika, Universitas Negeri Surabaya).
 
 ## Fitur Utama
 - **Dashboard Operasional & Peringatan Stok Kritis** (termasuk kode warna dan ukuran kemasan cat/bahan, Mode Terang & Mode Gelap).
