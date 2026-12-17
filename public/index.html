@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bengkel Toyota 86 - Body Repair Management</title>
+  <link rel="icon" type="image/png" href="/img/logo-mark.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="side-rail">
+      <a href="#" class="rail-brand" onclick="switchSection('dashboard'); return false;" aria-label="Bengkel Toyota 86">
+        <img src="/img/logo-mark.png" alt="Logo Bengkel Toyota 86" class="rail-logo-img" />
+      </a>
+      <nav class="rail-nav" aria-label="Navigasi Utama">
+        <button class="rail-btn active" data-section="dashboard" data-label="Dashboard & Stok" aria-label="Dashboard">
+          <i class="bi bi-house-door"></i>
+        </button>
+        <button class="rail-btn" data-section="penerimaan" data-label="Penerimaan & Progress" aria-label="Penerimaan">
+          <i class="bi bi-car-front"></i>
+        </button>
+        <button class="rail-btn" data-section="pelanggan" data-label="Pelanggan & Kendaraan" aria-label="Pelanggan">
+          <i class="bi bi-people"></i>
+        </button>
+        <button class="rail-btn" data-section="teknisi" data-label="Teknisi & Absensi" aria-label="Teknisi">
+          <i class="bi bi-calendar2-check"></i>
+        </button>
+        <button class="rail-btn" data-section="material" data-label="Material & Supplier" aria-label="Material">
+          <i class="bi bi-box-seam"></i>
+        </button>
+        <div class="rail-divider"></div>
+        <button class="rail-btn" data-section="pembayaran" data-label="Pembayaran" aria-label="Pembayaran">
+          <i class="bi bi-wallet2"></i>
+        </button>
+        <button class="rail-btn" data-section="laporan" data-label="Laporan Agregasi" aria-label="Laporan">
+          <i class="bi bi-bar-chart-line"></i>
+        </button>
+      </nav>
+    </aside>
+
+    <div class="content-column">
+      <header class="hero-canopy">
+        <div class="app-container">
+          <div class="top-nav">
+            <a href="#" class="brand-mark" onclick="switchSection('dashboard'); return false;">
+              <img src="/img/logo-white.png" alt="Logo Bengkel Toyota 86" class="canopy-logo-img" />
+              <span>Toyota 86 · Body Repair</span>
+            </a>
+
+            <div class="canopy-actions">
+              <button class="canopy-icon-btn" id="btnToggleTheme" aria-label="Ganti Tema Light atau Dark" title="Ganti Tema">
+                <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+              </button>
+              <button class="canopy-icon-btn" onclick="switchSection('material')" aria-label="Peringatan Stok Menipis" title="Peringatan Stok Menipis">
+                <i class="bi bi-bell-fill"></i>
+                <span class="notif-badge" id="topLowStockCount">0</span>
+              </button>
+              <button class="canopy-icon-btn" id="btnRefreshAll" aria-label="Muat Ulang Data" title="Muat Ulang">
+                <i class="bi bi-arrow-clockwise"></i>
+              </button>
+            </div>
+          </div>
+
+      <div class="hero-banner">
+        <div>
+          <div class="hero-kicker" id="pageTitle">Pantau antrean body repair, stok cat, dan kehadiran teknisi</div>
+          <h1 class="hero-title">Bengkel Toyota 86</h1>
+          <div class="hero-btn-group">
+            <button class="btn-hero-white" data-bs-toggle="modal" data-bs-target="#modalPenerimaan" onclick="openPenerimaanModal()">
+              <i class="bi bi-plus-circle-fill text-danger"></i>Penerimaan Baru
+            </button>
+            <button class="btn-hero-white" data-bs-toggle="modal" data-bs-target="#modalPasokan" onclick="openPasokanModal()">
+              <i class="bi bi-truck text-danger"></i>Restock Bahan
+            </button>
+          </div>
+        </div>
+
+        <div class="stacked-summary-wrap">
+          <div class="stacked-summary-back"></div>
+          <div class="stacked-summary-card">
+            <div class="d-flex justify-content-between align-items-center small opacity-75">
+              <span>MONGODB · BENGKEL_TOYOTA_86</span>
+              <span id="dbStatusBadge">Aktif</span>
+            </div>
+            <div class="hero-balance-val" id="kpiPendapatan">Rp 0</div>
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="hero-trend-pill"><i class="bi bi-graph-up-arrow"></i><span id="heroActiveBadge">0 order aktif</span></span>
+              <small class="opacity-75">Total Pendapatan</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-overlap">
+    <div class="app-container">
+      <div id="alertContainer"></div>
+
+      <section id="section-dashboard" class="section-view active">
+        <div class="bento-top-grid">
+          <div class="bento-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <div class="small fw-semibold text-muted">Ringkasan Pendapatan 2026</div>
+                <div class="metric-big mt-1" id="overviewOmzet2026">Rp 0</div>
+              </div>
+              <button class="btn-subtle" onclick="switchSection('laporan')">Lihat Agregasi</button>
+            </div>
+            <div style="height: 225px;">
+              <canvas id="chartOmzetBar"></canvas>
+            </div>
+          </div>
+
+          <div class="bento-kpi-2x2">
+            <div class="bento-card">
+              <div class="metric-header">
+                <span>Order Aktif</span>
+                <i class="bi bi-tools"></i>
+              </div>
+              <div class="metric-big" id="kpiAktif">0</div>
+              <div class="metric-sub up">Estimasi, Disetujui & Dikerjakan</div>
+            </div>
+
+            <div class="bento-card">
+              <div class="metric-header">
+                <span>Pelanggan / Mobil</span>
+                <i class="bi bi-people"></i>
+              </div>
+              <div class="metric-big" id="kpiPelanggan">0 / 0</div>
+              <div class="metric-sub up">Terdaftar di basis data</div>
+            </div>
+
+            <div class="bento-card" style="cursor:pointer;" onclick="switchSection('material')">
+              <div class="metric-header">
+                <span>Stok Bahan Kritis</span>
+                <i class="bi bi-exclamation-triangle text-danger"></i>
+              </div>
+              <div class="metric-big text-danger" id="kpiStokKritis">0</div>
+              <div class="metric-sub warn">Perlu segera restock supplier</div>
+            </div>
+
+            <div class="bento-card">
+              <div class="metric-header">
+                <span>Rata-Rata Durasi</span>
+                <i class="bi bi-clock-history"></i>
+              </div>
+              <div class="metric-big" id="kpiDurasi">-</div>
+              <div class="metric-sub up">Analisis $dateDiff order selesai</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bento-bottom-grid">
+          <div class="bento-card">
+            <div class="panel-header">
+              <h6 class="panel-title">Kendaraan Sedang Dikerjakan</h6>
+              <div class="d-flex gap-1 flex-wrap" id="dashboardStageFilters">
+                <button class="filter-pill-btn active" data-stage="">Semua</button>
+                <button class="filter-pill-btn" data-stage="Ketok/Las">Ketok/Las</button>
+                <button class="filter-pill-btn" data-stage="Pendempulan">Dempul</button>
+                <button class="filter-pill-btn" data-stage="Pengecatan">Cat</button>
+                <button class="filter-pill-btn" data-stage="Polishing">Poles</button>
+                <button class="filter-pill-btn" data-stage="Quality Control">QC</button>
+              </div>
+            </div>
+            <div id="dashboardVehicleCards"></div>
+          </div>
+
+          <div class="bento-card">
+            <div class="panel-header">
+              <h6 class="panel-title">Peringatan Stok Menipis (View MongoDB)</h6>
+              <button class="btn-accent" data-bs-toggle="modal" data-bs-target="#modalPasokan" onclick="openPasokanModal()">Restock</button>
+            </div>
+            <div id="dashboardWarningList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-pelanggan" class="section-view">
+        <div class="bento-card mb-3">
+          <div class="panel-header">
+            <h6 class="panel-title">Daftar Pelanggan</h6>
+            <div class="d-flex gap-2">
+              <input type="text" id="searchPelanggan" class="form-control form-control-sm" placeholder="Cari nama / kota ($regex)..." />
+              <button class="btn-accent text-nowrap" data-bs-toggle="modal" data-bs-target="#modalPelanggan" onclick="openPelangganModal()">
+                <i class="bi bi-plus-lg me-1"></i>Tambah Pelanggan
+              </button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead><tr><th>ID</th><th>Nama</th><th>Telepon</th><th>Email</th><th>Alamat</th><th>Kota</th><th>Aksi</th></tr></thead>
+              <tbody id="tblPelanggan"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bento-card">
+          <div class="panel-header">
+            <h6 class="panel-title">Daftar Kendaraan</h6>
+            <div class="d-flex gap-2">
+              <input type="text" id="searchKendaraan" class="form-control form-control-sm" placeholder="Cari nopol / merek..." />
+              <button class="btn-accent text-nowrap" data-bs-toggle="modal" data-bs-target="#modalKendaraan" onclick="openKendaraanModal()">
+                <i class="bi bi-plus-lg me-1"></i>Tambah Kendaraan
+              </button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead><tr><th>ID</th><th>No. Polisi</th><th>Merek & Tipe</th><th>Tahun</th><th>Warna</th><th>Pemilik</th><th>Aksi</th></tr></thead>
+              <tbody id="tblKendaraan"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-penerimaan" class="section-view">
+        <div class="bento-card mb-3">
+          <div class="panel-header">
+            <h6 class="panel-title">Daftar Penerimaan Servis Body Repair</h6>
+            <div class="d-flex gap-2">
+              <select id="filterStatusPenerimaan" class="form-select form-select-sm" style="width: 170px;">
+                <option value="">Semua Status</option>
+                <option value="Estimasi">Estimasi</option>
+                <option value="Disetujui">Disetujui</option>
+                <option value="Dikerjakan">Dikerjakan</option>
+                <option value="Selesai">Selesai</option>
+                <option value="Diambil">Diambil</option>
+              </select>
+              <button class="btn-accent text-nowrap" data-bs-toggle="modal" data-bs-target="#modalPenerimaan" onclick="openPenerimaanModal()">
+                <i class="bi bi-plus-lg me-1"></i>Penerimaan Baru
+              </button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead><tr><th>ID</th><th>Kendaraan</th><th>Pelanggan</th><th>Tgl Masuk</th><th>Keluhan</th><th>Estimasi</th><th>Status</th><th>Progress</th><th>Aksi</th></tr></thead>
+              <tbody id="tblPenerimaan"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bento-card">
+          <div class="panel-header">
+            <h6 class="panel-title">Riwayat Progress Pengerjaan Kendaraan</h6>
+            <button class="btn-accent" data-bs-toggle="modal" data-bs-target="#modalProgress" onclick="openProgressModal()">
+              <i class="bi bi-plus-lg me-1"></i>Update Progress
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead><tr><th>ID</th><th>Order</th><th>Kendaraan</th><th>Teknisi</th><th>Tahap</th><th>Progress</th><th>Tanggal</th><th>Foto</th><th>Catatan</th><th>Aksi</th></tr></thead>
+              <tbody id="tblProgress"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-teknisi" class="section-view">
+        <div class="bento-card mb-3">
+          <div class="panel-header">
+            <h6 class="panel-title">Daftar Teknisi & Keahlian</h6>
+            <button class="btn-accent" data-bs-toggle="modal" data-bs-target="#modalTeknisi" onclick="openTeknisiModal()">
+              <i class="bi bi-plus-lg me-1"></i>Tambah Teknisi
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead><tr><th>ID</th><th>Nama</th><th>Telepon</th><th>Alamat</th><th>Tgl Masuk</th><th>Keahlian</th><th>Sertifikasi</th><th>Aksi</th></tr></thead>
+              <tbody id="tblTeknisi"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bento-card">
+          <div class="panel-header">
+            <h6 class="panel-title">Manajemen Absensi Teknisi</h6>
+            <div class="d-flex gap-2">
+              <input type="date" id="filterTanggalAbsensi" class="form-control form-control-sm" />
+              <button class="btn-accent text-nowrap" data-bs-toggle="modal" data-bs-target="#modalAbsensi" onclick="openAbsensiModal()">
+                <i class="bi bi-calendar-check me-1"></i>Catat Absensi
+              </button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead><tr><th>ID</th><th>Tanggal</th><th>Teknisi</th><th>Jam Masuk</th><th>Jam Keluar</th><th>Status</th><th>Keterangan</th><th>Aksi</th></tr></thead>
+              <tbody id="tblAbsensi"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-material" class="section-view">
+        <div class="bento-card mb-3">
+          <div class="panel-header">
+            <h6 class="panel-title">Inventaris Material, Kode Warna Cat & Peringatan Stok</h6>
+            <div class="d-flex gap-2 flex-wrap align-items-center">
+              <select id="filterJenisMaterial" class="form-select form-select-sm" style="width: 170px;">
+                <option value="">Semua Jenis</option>
+                <option value="Bahan Cat">Bahan Cat</option>
+                <option value="Spare Part">Spare Part</option>
+                <option value="Material Pendukung">Material Pendukung</option>
+              </select>
+              <div class="form-check form-switch mb-0 ms-1">
+                <input class="form-check-input" type="checkbox" id="chkOnlyLowStock" />
+                <label class="form-check-label small fw-semibold text-danger" for="chkOnlyLowStock">Stok Menipis Saja</label>
+              </div>
+              <button class="btn-accent" data-bs-toggle="modal" data-bs-target="#modalMaterial" onclick="openMaterialModal()">
+                <i class="bi bi-plus-lg me-1"></i>Material
+              </button>
+              <button class="btn-subtle" data-bs-toggle="modal" data-bs-target="#modalPasokan" onclick="openPasokanModal()">
+                <i class="bi bi-truck me-1"></i>Restock Supplier
+              </button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead><tr><th>Kode</th><th>Nama Material</th><th>Jenis</th><th>Kode Warna</th><th>Kemasan</th><th>Harga</th><th>Stok / Min</th><th>Status</th><th>Aksi</th></tr></thead>
+              <tbody id="tblMaterial"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <div class="bento-card">
+              <div class="panel-header">
+                <h6 class="panel-title">Daftar Supplier Bahan</h6>
+                <button class="btn-accent" data-bs-toggle="modal" data-bs-target="#modalSupplier" onclick="openSupplierModal()">
+                  <i class="bi bi-plus-lg me-1"></i>Tambah Supplier
+                </button>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                  <thead><tr><th>ID</th><th>Supplier</th><th>Kontak</th><th>Kota</th><th>Item</th><th>Aksi</th></tr></thead>
+                  <tbody id="tblSupplier"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="bento-card">
+              <div class="panel-header">
+                <h6 class="panel-title">Riwayat Pasokan / Restock Material</h6>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                  <thead><tr><th>Faktur</th><th>Tanggal</th><th>Supplier</th><th>Material</th><th>Masuk</th><th>Total Nilai</th></tr></thead>
+                  <tbody id="tblPasokan"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-pembayaran" class="section-view">
+        <div class="bento-card">
+          <div class="panel-header">
+            <h6 class="panel-title">Riwayat Transaksi Pembayaran</h6>
+            <button class="btn-accent" data-bs-toggle="modal" data-bs-target="#modalPembayaran" onclick="openPembayaranModal()">
+              <i class="bi bi-plus-lg me-1"></i>Catat Pembayaran
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead><tr><th>ID</th><th>Order</th><th>No. Polisi</th><th>Tanggal</th><th>Metode</th><th>Jumlah Bayar</th><th>Keterangan</th><th>Aksi</th></tr></thead>
+              <tbody id="tblPembayaran"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-laporan" class="section-view">
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <div class="bento-card">
+              <h6 class="panel-title mb-3">1. Omzet Bulanan & Running Total ($setWindowFields)</h6>
+              <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                  <thead><tr><th>Bulan</th><th>Transaksi</th><th>Omzet Bulan</th><th>Kumulatif</th></tr></thead>
+                  <tbody id="aggKumulatif"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="bento-card">
+              <h6 class="panel-title mb-3">2. Analisis Durasi Perbaikan ($dateDiff) & Metode Bayar</h6>
+              <div id="aggDurasiBox" class="p-3 rounded-4 mb-3" style="background: var(--bg-subtle);"></div>
+              <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                  <thead><tr><th>Metode</th><th>Transaksi</th><th>Total Pendapatan</th><th>Rata-Rata</th></tr></thead>
+                  <tbody id="aggPendapatan"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="bento-card">
+              <h6 class="panel-title mb-3">3. MongoDB View: v_stok_kritis_supplier</h6>
+              <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                  <thead><tr><th>Peringatan Stok</th><th>Sisa / Min</th><th>Supplier</th></tr></thead>
+                  <tbody id="aggStokKritis"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="bento-card">
+              <h6 class="panel-title mb-3">4. MongoDB View: v_performa_teknisi</h6>
+              <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                  <thead><tr><th>Teknisi</th><th>Tugas</th><th>Jam Kerja</th><th>Hadir</th><th>Absen</th></tr></thead>
+                  <tbody id="aggTeknisi"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="bento-card">
+              <h6 class="panel-title mb-3">5. Total Nilai Pasokan per Supplier ($group, $lookup)</h6>
+              <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                  <thead><tr><th>Supplier</th><th>Kota</th><th>Kirim</th><th>Unit</th><th>Total Nilai</th></tr></thead>
+                  <tbody id="aggSupplier"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="bento-card">
+              <h6 class="panel-title mb-3">6. Top Material & Kerusakan Terbanyak</h6>
+              <div class="table-responsive mb-3">
+                <table class="table table-sm mb-0">
+                  <thead><tr><th>Material</th><th>Jenis</th><th>Pakai</th><th>Total Biaya</th></tr></thead>
+                  <tbody id="aggMaterial"></tbody>
+                </table>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                  <thead><tr><th>Kerusakan</th><th>Bagian</th><th>Kategori</th><th>Kasus</th></tr></thead>
+                  <tbody id="aggKerusakan"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modalPelanggan" tabindex="-1">
+    <div class="modal-dialog"><form class="modal-content" id="formPelanggan">
+      <div class="modal-header"><h5 class="modal-title" id="titlePelanggan">Tambah Pelanggan</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <input type="hidden" id="plgId" />
+        <div class="mb-2"><label class="form-label">Nama Lengkap</label><input class="form-control" id="plgNama" required /></div>
+        <div class="mb-2"><label class="form-label">No. Telepon</label><input class="form-control" id="plgTelp" required /></div>
+        <div class="mb-2"><label class="form-label">Email</label><input type="email" class="form-control" id="plgEmail" /></div>
+        <div class="mb-2"><label class="form-label">Alamat Jalan</label><input class="form-control" id="plgAlamat" required /></div>
+        <div class="row g-2"><div class="col-7"><label class="form-label">Kota</label><input class="form-control" id="plgKota" required /></div><div class="col-5"><label class="form-label">Kode Pos</label><input class="form-control" id="plgPos" /></div></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn-subtle" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn-accent">Simpan</button></div>
+    </form></div>
+  </div>
+
+  <div class="modal fade" id="modalKendaraan" tabindex="-1">
+    <div class="modal-dialog"><form class="modal-content" id="formKendaraan">
+      <div class="modal-header"><h5 class="modal-title" id="titleKendaraan">Tambah Kendaraan</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <input type="hidden" id="kndId" />
+        <div class="mb-2"><label class="form-label">No. Polisi</label><input class="form-control" id="kndNopol" required /></div>
+        <div class="row g-2 mb-2"><div class="col-6"><label class="form-label">Merek</label><input class="form-control" id="kndMerek" required /></div><div class="col-6"><label class="form-label">Tipe</label><input class="form-control" id="kndTipe" required /></div></div>
+        <div class="row g-2 mb-2"><div class="col-6"><label class="form-label">Tahun</label><input type="number" class="form-control" id="kndTahun" required /></div><div class="col-6"><label class="form-label">Warna</label><input class="form-control" id="kndWarna" required /></div></div>
+        <div class="mb-2"><label class="form-label">Pemilik</label><select class="form-select" id="kndPelanggan" required></select></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn-subtle" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn-accent">Simpan</button></div>
+    </form></div>
+  </div>
+
+  <div class="modal fade" id="modalPenerimaan" tabindex="-1">
+    <div class="modal-dialog"><form class="modal-content" id="formPenerimaan">
+      <div class="modal-header"><h5 class="modal-title" id="titlePenerimaan">Penerimaan Servis</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <input type="hidden" id="prId" />
+        <div class="mb-2"><label class="form-label">Kendaraan</label><select class="form-select" id="prKendaraan" required></select></div>
+        <div class="row g-2 mb-2"><div class="col-6"><label class="form-label">Tanggal Masuk</label><input type="date" class="form-control" id="prTglMasuk" required /></div><div class="col-6"><label class="form-label">Status</label><select class="form-select" id="prStatus"><option value="Estimasi">Estimasi</option><option value="Disetujui">Disetujui</option><option value="Dikerjakan">Dikerjakan</option><option value="Selesai">Selesai</option><option value="Diambil">Diambil</option></select></div></div>
+        <div class="mb-2"><label class="form-label">Keluhan</label><textarea class="form-control" id="prKeluhan" rows="2" required></textarea></div>
+        <div class="row g-2"><div class="col-6"><label class="form-label">Estimasi Biaya (Rp)</label><input type="number" class="form-control" id="prBiaya" required /></div><div class="col-6"><label class="form-label">Tanggal Selesai</label><input type="date" class="form-control" id="prTglSelesai" /></div></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn-subtle" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn-accent">Simpan</button></div>
+    </form></div>
+  </div>
+
+  <div class="modal fade" id="modalProgress" tabindex="-1">
+    <div class="modal-dialog"><form class="modal-content" id="formProgress">
+      <div class="modal-header"><h5 class="modal-title">Update Progress Kendaraan</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-2"><label class="form-label">Order Penerimaan</label><select class="form-select" id="prgPenerimaan" required></select></div>
+        <div class="mb-2"><label class="form-label">Teknisi Penanggung Jawab</label><select class="form-select" id="prgTeknisi" required></select></div>
+        <div class="row g-2 mb-2"><div class="col-7"><label class="form-label">Tahap</label><select class="form-select" id="prgTahap" required><option value="Pembongkaran">Pembongkaran</option><option value="Ketok/Las">Ketok/Las</option><option value="Pendempulan">Pendempulan</option><option value="Pengecatan">Pengecatan</option><option value="Polishing">Polishing</option><option value="Quality Control">Quality Control</option><option value="Selesai">Selesai</option></select></div><div class="col-5"><label class="form-label">Persentase (%)</label><input type="number" min="0" max="100" class="form-control" id="prgPersen" value="50" required /></div></div>
+        <div class="row g-2 mb-2"><div class="col-6"><label class="form-label">Status Tahap</label><select class="form-select" id="prgStatusTahap"><option value="Sedang Dikerjakan">Sedang Dikerjakan</option><option value="Selesai">Selesai</option><option value="Menunggu">Menunggu</option></select></div><div class="col-6"><label class="form-label">Tanggal Update</label><input type="date" class="form-control" id="prgTanggal" required /></div></div>
+        <div class="mb-2"><label class="form-label">Catatan</label><textarea class="form-control" id="prgCatatan" rows="2"></textarea></div>
+        <div class="mb-2">
+          <label class="form-label">Lampiran Foto Progress (opsional)</label>
+          <input type="file" class="form-control" id="prgFoto" accept="image/png,image/jpeg,image/webp" />
+          <img id="prgFotoPreview" class="upload-preview-img d-none" alt="Preview foto progress" />
+        </div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn-subtle" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn-accent">Simpan Progress</button></div>
+    </form></div>
+  </div>
+
+  <div class="modal fade" id="modalTeknisi" tabindex="-1">
+    <div class="modal-dialog"><form class="modal-content" id="formTeknisi">
+      <div class="modal-header"><h5 class="modal-title" id="titleTeknisi">Tambah Teknisi</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <input type="hidden" id="tknId" />
+        <div class="mb-2"><label class="form-label">Nama Teknisi</label><input class="form-control" id="tknNama" required /></div>
+        <div class="mb-2"><label class="form-label">No. Telepon</label><input class="form-control" id="tknTelp" required /></div>
+        <div class="mb-2"><label class="form-label">Alamat</label><input class="form-control" id="tknAlamat" required /></div>
+        <div class="row g-2 mb-2"><div class="col-6"><label class="form-label">Kota</label><input class="form-control" id="tknKota" required /></div><div class="col-6"><label class="form-label">Tanggal Masuk</label><input type="date" class="form-control" id="tknTglMasuk" required /></div></div>
+        <div class="row g-2" id="tknKeahlianGroup"><div class="col-7"><label class="form-label">Keahlian Utama</label><input class="form-control" id="tknKeahlian" /></div><div class="col-5"><label class="form-label">Tingkat</label><select class="form-select" id="tknTingkat"><option value="Dasar">Dasar</option><option value="Menengah">Menengah</option><option value="Mahir">Mahir</option></select></div></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn-subtle" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn-accent">Simpan</button></div>
+    </form></div>
+  </div>
+
+  <div class="modal fade" id="modalAbsensi" tabindex="-1">
+    <div class="modal-dialog"><form class="modal-content" id="formAbsensi">
+      <div class="modal-header"><h5 class="modal-title">Catat Absensi Teknisi</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-2"><label class="form-label">Teknisi</label><select class="form-select" id="absTeknisi" required></select></div>
+        <div class="row g-2 mb-2"><div class="col-6"><label class="form-label">Tanggal</label><input type="date" class="form-control" id="absTanggal" required /></div><div class="col-6"><label class="form-label">Status</label><select class="form-select" id="absStatus" required><option value="Hadir">Hadir</option><option value="Lembur">Lembur</option><option value="Izin">Izin</option><option value="Sakit">Sakit</option><option value="Alpa">Alpa</option></select></div></div>
+        <div class="row g-2 mb-2"><div class="col-6"><label class="form-label">Jam Masuk</label><input type="time" class="form-control" id="absMasuk" value="08:00" /></div><div class="col-6"><label class="form-label">Jam Keluar</label><input type="time" class="form-control" id="absKeluar" value="17:00" /></div></div>
+        <div class="mb-2"><label class="form-label">Keterangan</label><input class="form-control" id="absKet" /></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn-subtle" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn-accent">Simpan</button></div>
+    </form></div>
+  </div>
+
+  <div class="modal fade" id="modalMaterial" tabindex="-1">
+    <div class="modal-dialog"><form class="modal-content" id="formMaterial">
+      <div class="modal-header"><h5 class="modal-title" id="titleMaterial">Tambah Material</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <input type="hidden" id="mtlId" />
+        <div class="row g-2 mb-2"><div class="col-5"><label class="form-label">Kode</label><input class="form-control" id="mtlKode" required /></div><div class="col-7"><label class="form-label">Nama Material</label><input class="form-control" id="mtlNama" required /></div></div>
+        <div class="row g-2 mb-2"><div class="col-6"><label class="form-label">Jenis</label><select class="form-select" id="mtlJenis" required><option value="Bahan Cat">Bahan Cat</option><option value="Spare Part">Spare Part</option><option value="Material Pendukung">Material Pendukung</option></select></div><div class="col-6"><label class="form-label">Kode Warna</label><input class="form-control" id="mtlWarna" placeholder="3R3 - Red Mica" /></div></div>
+        <div class="row g-2 mb-2"><div class="col-6"><label class="form-label">Ukuran Kemasan</label><input class="form-control" id="mtlKemasan" required /></div><div class="col-6"><label class="form-label">Satuan</label><input class="form-control" id="mtlSatuan" required /></div></div>
+        <div class="row g-2"><div class="col-5"><label class="form-label">Harga (Rp)</label><input type="number" class="form-control" id="mtlHarga" required /></div><div class="col-3"><label class="form-label">Stok</label><input type="number" class="form-control" id="mtlStok" required /></div><div class="col-4"><label class="form-label">Stok Min</label><input type="number" class="form-control" id="mtlMin" value="5" required /></div></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn-subtle" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn-accent">Simpan</button></div>
+    </form></div>
+  </div>
+
+  <div class="modal fade" id="modalSupplier" tabindex="-1">
+    <div class="modal-dialog"><form class="modal-content" id="formSupplier">
+      <div class="modal-header"><h5 class="modal-title" id="titleSupplier">Tambah Supplier</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <input type="hidden" id="supId" />
+        <div class="mb-2"><label class="form-label">Nama Supplier</label><input class="form-control" id="supNama" required /></div>
+        <div class="mb-2"><label class="form-label">Kontak Person</label><input class="form-control" id="supKontak" required /></div>
+        <div class="row g-2 mb-2"><div class="col-6"><label class="form-label">Telepon</label><input class="form-control" id="supTelp" required /></div><div class="col-6"><label class="form-label">Email</label><input type="email" class="form-control" id="supEmail" /></div></div>
+        <div class="mb-2"><label class="form-label">Alamat</label><input class="form-control" id="supAlamat" required /></div>
+        <div class="mb-2"><label class="form-label">Kota</label><input class="form-control" id="supKota" required /></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn-subtle" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn-accent">Simpan</button></div>
+    </form></div>
+  </div>
+
+  <div class="modal fade" id="modalPasokan" tabindex="-1">
+    <div class="modal-dialog"><form class="modal-content" id="formPasokan">
+      <div class="modal-header"><h5 class="modal-title">Restock / Pasokan Material</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-2"><label class="form-label">Supplier</label><select class="form-select" id="pskSupplier" required></select></div>
+        <div class="mb-2"><label class="form-label">Material</label><select class="form-select" id="pskMaterial" required></select></div>
+        <div class="row g-2 mb-2"><div class="col-6"><label class="form-label">Tanggal Pasok</label><input type="date" class="form-control" id="pskTanggal" required /></div><div class="col-6"><label class="form-label">No. Faktur</label><input class="form-control" id="pskFaktur" required /></div></div>
+        <div class="row g-2 mb-2"><div class="col-5"><label class="form-label">Jumlah Masuk</label><input type="number" min="1" class="form-control" id="pskJumlah" required /></div><div class="col-7"><label class="form-label">Harga Beli (Rp)</label><input type="number" class="form-control" id="pskHarga" required /></div></div>
+        <div class="mb-2"><label class="form-label">Keterangan</label><input class="form-control" id="pskKet" /></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn-subtle" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn-accent">Simpan & Tambah Stok</button></div>
+    </form></div>
+  </div>
+
+  <div class="modal fade" id="modalPembayaran" tabindex="-1">
+    <div class="modal-dialog"><form class="modal-content" id="formPembayaran">
+      <div class="modal-header"><h5 class="modal-title">Catat Pembayaran</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-2"><label class="form-label">Order Penerimaan</label><select class="form-select" id="byrPenerimaan" required></select></div>
+        <div class="row g-2 mb-2"><div class="col-6"><label class="form-label">Tanggal Bayar</label><input type="date" class="form-control" id="byrTanggal" required /></div><div class="col-6"><label class="form-label">Metode</label><select class="form-select" id="byrMetode" required><option value="Tunai">Tunai</option><option value="Transfer">Transfer</option><option value="Debit">Debit</option><option value="QRIS">QRIS</option></select></div></div>
+        <div class="mb-2"><label class="form-label">Jumlah Bayar (Rp)</label><input type="number" min="1" class="form-control" id="byrJumlah" required /></div>
+        <div class="mb-2"><label class="form-label">Keterangan</label><input class="form-control" id="byrKet" placeholder="DP / Pelunasan" /></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn-subtle" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn-accent">Simpan</button></div>
+    </form></div>
+  </div>
+
+  <div id="photoHoverPreview" class="photo-hover-popover" aria-hidden="true">
+    <img id="hoverPreviewImg" src="" alt="Preview foto progress" />
+    <div class="photo-hover-caption">
+      <div class="fw-bold" id="hoverPreviewTitle"></div>
+      <div class="text-muted text-truncate" id="hoverPreviewSub"></div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modalFotoProgress" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <h5 class="modal-title mb-0" id="lightboxTitle">Foto Progress Kendaraan</h5>
+            <small class="text-muted" id="lightboxMeta"></small>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <img id="lightboxImg" class="lightbox-img mb-3" src="" alt="Foto progress body repair" />
+          <div class="small" id="lightboxCatatan"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-subtle" data-bs-dismiss="modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "bengkel-toyota-86-web",
+  "version": "1.0.0",
+  "description": "Sistem Informasi Manajemen Bengkel Body Repair Bengkel Toyota 86 berbasis Node.js dan MongoDB",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "mongodb": "^6.12.0"
+  }
+}
